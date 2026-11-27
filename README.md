@@ -17,7 +17,7 @@ Kaggle CSV  →  Python (yükleme)  →  PostgreSQL: raw  →  dbt (dönüşüm)
 | Veri yükleme (Extract & Load) | Python, pandas, SQLAlchemy | ✅ |
 | Veritabanı | PostgreSQL 16 (Docker) | ✅ |
 | Dönüşüm ve modelleme (yıldız şema) | dbt (13 model, 34 veri testi) | ✅ |
-| Analiz | SQL | ⏳ |
+| Analiz (trend, RFM, cohort, teslimat, kategori) | SQL | ✅ |
 | Dashboard | Power BI | ⏳ |
 
 ## Cevaplanacak iş soruları
@@ -53,13 +53,20 @@ dbt ile iki katman kurulmuştur:
 - 249 siparişte (%0,25) ödenen tutar, ürün + kargo toplamından 1 BRL'den fazla sapıyor
   (`assert_payment_matches_order_total` testi uyarı olarak raporlar).
 
-## İlk bulgular
+## Öne çıkan bulgular
 
-- **Geç teslim, müşteri memnuniyetini çökertiyor:** Zamanında teslim edilen siparişlerin ortalama
-  puanı 4,29 iken geç teslim edilenlerde 2,27. Geç teslimatlarda kötü yorum (1-2 puan) oranı
-  %9,3'ten %62,4'e çıkıyor.
-- **Müşteriler geri gelmiyor:** 96 bin müşterinin yalnızca %3,1'i birden fazla sipariş vermiş.
-  Şirketin büyümesi neredeyse tamamen yeni müşteri kazanımına dayanıyor.
+Detaylı sonuçlar ve iş önerileri: **[docs/analiz_bulgulari.md](docs/analiz_bulgulari.md)**
+
+1. **Büyüme 2018'de durdu.** Ciro 2018'in ilk 8 ayında bir önceki yılın aynı dönemine göre
+   %143 arttı, ancak aylık ciro 2018 boyunca 1,0–1,1 milyon BRL'de yatay seyretti.
+2. **Müşteriler geri gelmiyor.** Müşterilerin yalnızca %3'ü ikinci kez alışveriş yapıyor;
+   ilk alışverişten sonraki ay geri dönüş oranı %1'in altında.
+3. **Cironun %27,5'i "kaybedilmek üzere" olan müşterilerden geliyor.** Bu değerli müşteriler
+   ortalama 394 gündür alışveriş yapmamış; geri kazanım kampanyası için en büyük fırsat.
+4. **Küçük bir gecikme bile memnuniyeti çökertiyor.** 1-3 günlük gecikmede kötü yorum oranı
+   %10'dan %32'ye, 7+ günlük gecikmede %79'a çıkıyor.
+5. **Kuzeydoğu'da lojistik sorunu var.** São Paulo'da teslimat 8,8 gün ve geç teslim oranı %4,5;
+   MA, CE ve BA eyaletlerinde teslimat 19-22 gün ve geç teslim oranı %12-17.
 
 ## Kurulum
 
@@ -86,6 +93,9 @@ python scripts/load_raw.py
 # 6. dbt modellerini oluştur ve testleri çalıştır
 dotenv run -- dbt build
 
+# 7. Analiz sorgularını çalıştır (ör. RFM)
+Get-Content sql\02_rfm_segmentasyonu.sql | docker exec -i olist_postgres psql -U olist -d olist
+
 # (İsteğe bağlı) dbt dokümantasyonunu ve veri akış şemasını tarayıcıda aç
 dotenv run -- dbt docs generate
 dotenv run -- dbt docs serve
@@ -97,7 +107,7 @@ dotenv run -- dbt docs serve
 ├── data/raw/          # Kaggle CSV dosyaları (GitHub'a yüklenmez)
 ├── scripts/           # Python yükleme scriptleri
 ├── dbt/               # dbt dönüşüm modelleri
-├── sql/               # Analiz sorguları
+├── sql/               # Analiz sorguları (01-05)
 ├── dashboard/         # Power BI dosyası ve ekran görüntüleri
 ├── docs/              # Veri modeli ve notlar
 └── docker-compose.yml # PostgreSQL
