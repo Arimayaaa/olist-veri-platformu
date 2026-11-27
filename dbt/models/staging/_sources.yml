@@ -1,0 +1,17 @@
+version: 2
+
+# Kaynak (source): Python scriptinin yüklediği ham tablolar.
+# Modellerde {{ source('raw', 'orders') }} şeklinde kullanılır.
+sources:
+  - name: raw
+    schema: raw
+    description: Kaggle Olist CSV dosyalarından değiştirilmeden yüklenen ham veri.
+    tables:
+      - name: orders
+      - name: customers
+      - name: order_items
+      - name: order_payments
+      - name: order_reviews
+      - name: products
+      - name: sellers
+      - name: product_category_translation

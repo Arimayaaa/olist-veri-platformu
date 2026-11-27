@@ -1,0 +1,60 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: Sipariş seviyesinde olay tablosu (her satır bir sipariş).
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_unique_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_unique_id
+      - name: delivery_days
+        description: Satın alımdan teslimata kadar geçen gün sayısı.
+      - name: delay_days
+        description: Teslim tarihi ile tahmini teslim tarihi farkı (pozitif = geç).
+      - name: is_late
+        description: Tahmini teslim tarihinden sonra mı teslim edildi?
+
+  - name: fct_order_items
+    description: Sipariş kalemi seviyesinde olay tablosu (her satır siparişteki bir ürün).
+    columns:
+      - name: order_item_key
+        data_tests: [unique, not_null]
+      - name: product_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: seller_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_sellers')
+                field: seller_id
+
+  - name: dim_customers
+    description: Gerçek müşteriler (customer_unique_id bazında).
+    columns:
+      - name: customer_unique_id
+        data_tests: [unique, not_null]
+
+  - name: dim_products
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+
+  - name: dim_sellers
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
+
+  - name: dim_date
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]

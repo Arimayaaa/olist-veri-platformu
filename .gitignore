@@ -1,0 +1,26 @@
+# Gizli bilgiler
+.env
+
+# Ham veri (Kaggle'dan indirilir, GitHub'a yüklenmez)
+data/raw/*
+!data/raw/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+
+# Power BI geçici dosyaları
+*.pbix.bak
+
+# Editör / işletim sistemi
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+dbt/.user.yml
