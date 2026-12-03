@@ -47,6 +47,15 @@ select
         when o.delivered_at::date > o.estimated_delivery_at::date then true
         else false
     end                                                     as is_late,
+    -- Gecikme grubu (sql/04 analiziyle aynı gruplar; Power BI grafikleri için)
+    case
+        when o.delivered_at is null                                     then null
+        when o.delivered_at::date - o.estimated_delivery_at::date <= -10 then '1. 10+ gün erken'
+        when o.delivered_at::date - o.estimated_delivery_at::date <= 0   then '2. Zamanında'
+        when o.delivered_at::date - o.estimated_delivery_at::date <= 3   then '3. 1-3 gün geç'
+        when o.delivered_at::date - o.estimated_delivery_at::date <= 7   then '4. 4-7 gün geç'
+        else                                                                  '5. 7+ gün geç'
+    end                                                     as delivery_status,
 
     r.review_score
 from {{ ref('stg_orders') }} o

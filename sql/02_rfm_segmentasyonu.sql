@@ -32,8 +32,10 @@ scored as (
         *,
         -- Referans tarih: veri setindeki son siparişten bir gün sonrası
         (select max(last_purchase) from customer_orders) + 1 - last_purchase  as recency_days,
-        ntile(5) over (order by last_purchase)   as r_score,   -- 5 = en yakın tarihte alışveriş
-        ntile(5) over (order by monetary)        as m_score    -- 5 = en çok harcayan
+        -- customer_unique_id eşitlik bozucudur: aynı değerli müşteriler her
+        -- çalıştırmada aynı dilime düşer, sonuçlar tekrarlanabilir olur.
+        ntile(5) over (order by last_purchase, customer_unique_id) as r_score,  -- 5 = en yakın tarihte alışveriş
+        ntile(5) over (order by monetary, customer_unique_id)      as m_score   -- 5 = en çok harcayan
     from customer_orders
 ),
 

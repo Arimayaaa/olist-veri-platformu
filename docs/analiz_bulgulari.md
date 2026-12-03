@@ -27,13 +27,13 @@ yeniden başlatmak için mevcut müşterilerden tekrar satın alma sağlanmalı.
 
 | Segment | Müşteri | Müşteri % | Ciro % | Ort. harcama (BRL) |
 |---|---|---|---|---|
-| Şampiyonlar (2+ sipariş, yakın zamanda) | 1.202 | 1,3 | 2,5 | 323 |
-| Sadık müşteriler (2+ sipariş) | 1.599 | 1,7 | 3,1 | 298 |
-| Yeni ve yüksek değerli | 14.393 | 15,4 | 28,2 | 302 |
-| Yeni müşteriler | 21.747 | 23,3 | 10,3 | 73 |
-| **Kaybedilmek üzere (değerli)** | **13.764** | **14,7** | **27,5** | **308** |
-| Uykuda | 18.066 | 19,4 | 17,8 | 152 |
-| Kaybedilmiş | 22.586 | 24,2 | 10,6 | 73 |
+| Şampiyonlar (2+ sipariş, yakın zamanda) | 1.201 | 1,3 | 2,5 | 323 |
+| Sadık müşteriler (2+ sipariş) | 1.600 | 1,7 | 3,1 | 298 |
+| Yeni ve yüksek değerli | 14.404 | 15,4 | 28,2 | 302 |
+| Yeni müşteriler | 21.737 | 23,3 | 10,3 | 73 |
+| **Kaybedilmek üzere (değerli)** | **13.786** | **14,8** | **27,5** | **308** |
+| Uykuda | 18.063 | 19,3 | 17,7 | 152 |
+| Kaybedilmiş | 22.566 | 24,2 | 10,6 | 73 |
 
 - Müşterilerin yalnızca **%3'ü** birden fazla sipariş vermiş.
 - **"Kaybedilmek üzere"** segmenti cironun **%27,5'ini** oluşturuyor: Bu müşteriler çok

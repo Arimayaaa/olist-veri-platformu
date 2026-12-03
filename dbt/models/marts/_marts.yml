@@ -58,3 +58,29 @@ models:
     columns:
       - name: date_day
         data_tests: [unique, not_null]
+
+  - name: customer_rfm
+    description: Müşteri bazında RFM skorları ve segment (teslim edilmiş siparişler).
+    columns:
+      - name: customer_unique_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_unique_id
+      - name: segment
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Şampiyonlar', 'Sadık müşteriler', 'Yeni ve yüksek değerli', 'Yeni müşteriler', 'Kaybedilmek üzere', 'Uykuda', 'Kaybedilmiş']
+
+  - name: cohort_retention
+    description: Cohort x ay bazında geri dönen müşteri sayısı ve oranı.
+    columns:
+      - name: cohort_key
+        data_tests: [unique, not_null]
+      - name: retention_rate
+        data_tests: [not_null]

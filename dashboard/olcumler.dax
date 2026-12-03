@@ -1,0 +1,87 @@
+// =====================================================================
+// Power BI DAX ölçüleri (measures)
+// Her ölçüyü Power BI'da: Giriş > Yeni ölçü (Home > New measure) ile
+// tek tek ekleyin. "Ölçü Adı = formül" satırının tamamını yapıştırın.
+//
+// Not: Formüllerde virgül (,) hata verirse noktalı virgül (;) kullanın
+// veya Dosya > Seçenekler > Bölgesel Ayarlar > DAX ayırıcıları >
+// "Standart" seçin.
+// =====================================================================
+
+
+// ---------- Satış ----------
+
+Ciro =
+CALCULATE (
+    SUM ( fct_orders[payment_value] ),
+    fct_orders[order_status] = "delivered"
+)
+
+Sipariş Sayısı =
+CALCULATE (
+    COUNTROWS ( fct_orders ),
+    fct_orders[order_status] = "delivered"
+)
+
+Müşteri Sayısı =
+CALCULATE (
+    DISTINCTCOUNT ( fct_orders[customer_unique_id] ),
+    fct_orders[order_status] = "delivered"
+)
+
+Ortalama Sepet =
+DIVIDE ( [Ciro], [Sipariş Sayısı] )
+
+// Önceki ayın cirosu (dim_date "tarih tablosu" olarak işaretlenmiş olmalı)
+Ciro Önceki Ay =
+CALCULATE ( [Ciro], DATEADD ( dim_date[date_day], -1, MONTH ) )
+
+Aylık Büyüme % =
+DIVIDE ( [Ciro] - [Ciro Önceki Ay], [Ciro Önceki Ay] )
+
+// Kategori analizleri için (ürün fiyatı bazında, kargo hariç)
+Ürün Cirosu =
+CALCULATE (
+    SUM ( fct_order_items[price] ),
+    fct_order_items[order_status] = "delivered"
+)
+
+
+// ---------- Teslimat ve memnuniyet ----------
+
+Ortalama Puan =
+AVERAGE ( fct_orders[review_score] )
+
+Ortalama Teslim Süresi (gün) =
+AVERAGE ( fct_orders[delivery_days] )
+
+Geç Teslim Oranı =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( fct_orders ), fct_orders[is_late] = TRUE () ),
+    CALCULATE ( COUNTROWS ( fct_orders ), NOT ISBLANK ( fct_orders[is_late] ) )
+)
+
+Kötü Yorum Oranı =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( fct_orders ), fct_orders[review_score] <= 2 ),
+    CALCULATE ( COUNTROWS ( fct_orders ), NOT ISBLANK ( fct_orders[review_score] ) )
+)
+
+
+// ---------- Müşteri ----------
+
+RFM Müşteri Sayısı =
+COUNTROWS ( customer_rfm )
+
+RFM Ciro =
+SUM ( customer_rfm[monetary] )
+
+Tekrar Eden Müşteri Oranı =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( dim_customers ), dim_customers[total_orders] > 1 ),
+    COUNTROWS ( dim_customers )
+)
+
+// Cohort matrisi için (her hücrede tek satır olduğu için ortalama = o hücrenin değeri)
+Geri Dönüş Oranı =
+AVERAGE ( cohort_retention[retention_rate] )

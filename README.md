@@ -4,7 +4,7 @@ Brezilya'nın en büyük pazar yerlerinden Olist'in ~100 bin siparişlik gerçek
 uçtan uca bir veri projesi: ham verinin veritabanına yüklenmesi, SQL ile modellenmesi,
 iş sorularının analizi ve yöneticilere yönelik bir dashboard.
 
-> 🚧 Proje geliştirme aşamasındadır.
+![Genel Bakış](dashboard/ekran_goruntuleri/1_genel_bakis.png)
 
 ## Mimari
 
@@ -16,9 +16,9 @@ Kaggle CSV  →  Python (yükleme)  →  PostgreSQL: raw  →  dbt (dönüşüm)
 |---|---|---|
 | Veri yükleme (Extract & Load) | Python, pandas, SQLAlchemy | ✅ |
 | Veritabanı | PostgreSQL 16 (Docker) | ✅ |
-| Dönüşüm ve modelleme (yıldız şema) | dbt (13 model, 34 veri testi) | ✅ |
+| Dönüşüm ve modelleme (yıldız şema) | dbt (15 model, 41 veri testi) | ✅ |
 | Analiz (trend, RFM, cohort, teslimat, kategori) | SQL | ✅ |
-| Dashboard | Power BI | ⏳ |
+| Dashboard (3 sayfa, 15 DAX ölçüsü) | Power BI | ✅ |
 
 ## Cevaplanacak iş soruları
 
@@ -44,6 +44,8 @@ dbt ile iki katman kurulmuştur:
 | `dim_products` | Boyut | Bir ürün ve kategorisi | 32.951 |
 | `dim_sellers` | Boyut | Bir satıcı | 3.095 |
 | `dim_date` | Boyut | Bir takvim günü | 1.096 |
+| `customer_rfm` | Analiz | Bir müşterinin RFM skorları ve segmenti | 93.357 |
+| `cohort_retention` | Analiz | Bir cohort x ay için geri dönüş oranı | 207 |
 
 ### Veri kalitesi notları
 - Olist her siparişe yeni bir `customer_id` verir; gerçek müşteri `customer_unique_id` ile belirlenir.
@@ -67,6 +69,29 @@ Detaylı sonuçlar ve iş önerileri: **[docs/analiz_bulgulari.md](docs/analiz_b
    %10'dan %32'ye, 7+ günlük gecikmede %79'a çıkıyor.
 5. **Kuzeydoğu'da lojistik sorunu var.** São Paulo'da teslimat 8,8 gün ve geç teslim oranı %4,5;
    MA, CE ve BA eyaletlerinde teslimat 19-22 gün ve geç teslim oranı %12-17.
+
+## Dashboard
+
+Power BI raporu [`olist_dashboard.pbix`](olist_dashboard.pbix) dosyasındadır. Rapor, PostgreSQL'deki
+`marts` şemasına bağlanır ve yıldız şema ilişkileriyle 15 DAX ölçüsü kullanır
+([ölçüler](dashboard/olcumler.dax), [kurulum rehberi](dashboard/POWERBI_REHBERI.md)).
+
+### 1. Genel Bakış
+Temel göstergeler, aylık ciro trendi (Kasım 2017 Black Friday zirvesi ve 2018'deki durgunluk)
+ve en çok ciro getiren 10 kategori. Yıl filtresiyle tüm sayfa filtrelenebilir.
+
+![Genel Bakış](dashboard/ekran_goruntuleri/1_genel_bakis.png)
+
+### 2. Müşteri Analizi
+RFM segmentlerine göre müşteri sayısı ve ciro dağılımı; cohort ısı haritası, ilk alışverişten
+sonraki 12 ay boyunca geri dönen müşteri oranını gösterir.
+
+![Müşteri Analizi](dashboard/ekran_goruntuleri/2_musteri_analizi.png)
+
+### 3. Teslimat ve Memnuniyet
+Gecikme süresine göre ortalama yorum puanı ve eyaletlere göre geç teslim oranı.
+
+![Teslimat ve Memnuniyet](dashboard/ekran_goruntuleri/3_teslimat.png)
 
 ## Kurulum
 
@@ -96,6 +121,9 @@ dotenv run -- dbt build
 # 7. Analiz sorgularını çalıştır (ör. RFM)
 Get-Content sql\02_rfm_segmentasyonu.sql | docker exec -i olist_postgres psql -U olist -d olist
 
+# 8. Dashboard: olist_dashboard.pbix dosyasını Power BI Desktop ile aç
+#    (veritabanı şifresi istenirse .env dosyasındaki POSTGRES_PASSWORD değerini gir)
+
 # (İsteğe bağlı) dbt dokümantasyonunu ve veri akış şemasını tarayıcıda aç
 dotenv run -- dbt docs generate
 dotenv run -- dbt docs serve
@@ -108,8 +136,9 @@ dotenv run -- dbt docs serve
 ├── scripts/           # Python yükleme scriptleri
 ├── dbt/               # dbt dönüşüm modelleri
 ├── sql/               # Analiz sorguları (01-05)
-├── dashboard/         # Power BI dosyası ve ekran görüntüleri
-├── docs/              # Veri modeli ve notlar
+├── dashboard/         # DAX ölçüleri, Power BI rehberi ve ekran görüntüleri
+├── docs/              # Analiz bulguları
+├── olist_dashboard.pbix  # Power BI raporu
 └── docker-compose.yml # PostgreSQL
 ```
 
