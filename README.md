@@ -145,3 +145,7 @@ dotenv run -- dbt docs serve
 ## Veri seti
 
 [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (CC BY-NC-SA 4.0)
+
+## Geliştiren
+
+Eylül Arı · [github.com/Arimayaaa](https://github.com/Arimayaaa)
